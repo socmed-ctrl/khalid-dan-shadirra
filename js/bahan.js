@@ -1,6 +1,6 @@
 // Bahan gambar gaya lukisan: cahaya bertingkat lembut, tepi terang, angin, garis tepi.
 import * as THREE from 'three';
-export const U = { uWaktu: { value: 0 }, uAngin: { value: 1 }, uPemain: { value: new THREE.Vector3() }, uTanam: { value: Array.from({ length: 5 }, () => new THREE.Vector3(0, 0, 0)) }, uPulih: { value: 0 }, uTepi: { value: new THREE.Color('#fff0c4') } };
+export const U = { uWaktu: { value: 0 }, uAngin: { value: 1 }, uTembus: { value: 0 }, uPemain: { value: new THREE.Vector3() }, uTanam: { value: Array.from({ length: 5 }, () => new THREE.Vector3(0, 0, 0)) }, uPulih: { value: 0 }, uTepi: { value: new THREE.Color('#fff0c4') } };
 const T = new Uint8Array(64); for (let i = 0; i < 64; i++) { const x = i / 63, s = (a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }; T[i] = 255 * (.12 + .3 * s(.36, .47) + .38 * s(.55, .66) + .2 * s(.82, .95)); }
 const tangga = new THREE.DataTexture(T, 64, 1, THREE.RedFormat); tangga.magFilter = tangga.minFilter = THREE.LinearFilter; tangga.needsUpdate = true;
 // Seberapa hijau lereng gersang di titik (x,z): menyebar dari tiap pohon yang ditanam.
@@ -8,9 +8,9 @@ export const GL_HIJAU = `uniform vec3 uTanam[5]; uniform float uPulih;
 float hijau(vec2 p){ float g=uPulih; for(int i=0;i<5;i++){ float r=uTanam[i].z; if(r>0.01) g=max(g,1.-smoothstep(r*.55,r,distance(p,uTanam[i].xy))); } return g; }
 `;
 export function toon(o = {}) {
-  const { angin = 0, tepi = .35, bulat = false, gersang = false, rumput = false, ...p } = o;
+  const { angin = 0, tepi = .35, bulat = false, gersang = false, rumput = false, pijar = 0, tembus = false, ...p } = o;
   const m = new THREE.MeshToonMaterial({ gradientMap: tangga, ...p });
-  m.customProgramCacheKey = () => [angin > 0, tepi > 0, bulat, gersang, rumput].join();
+  m.customProgramCacheKey = () => [angin > 0, tepi > 0, bulat, gersang, rumput, pijar, tembus].join();
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, { uKuat: { value: angin }, uRim: { value: tepi } });
     let v = 'uniform float uWaktu,uAngin,uKuat; uniform vec3 uPemain;\n', isi = '';
@@ -25,6 +25,8 @@ export function toon(o = {}) {
     let f = s.fragmentShader; if (bulat) f = f.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal=normalize(vNormal); nonPerturbedNormal=normal;');
     if (gersang) f = 'varying float vG;\n' + f.replace('#include <color_fragment>', '#include <color_fragment>\n float ab=dot(diffuseColor.rgb,vec3(.4,.5,.1)); diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.42,.25,.13),vec3(.62,.42,.24),smoothstep(.05,.4,ab)),vG);');
     if (tepi) f = 'uniform float uRim; uniform vec3 uTepi;\n' + f.replace('#include <opaque_fragment>', 'float rim=1.-saturate(dot(normalize(vViewPosition),normal)); outgoingLight+=diffuseColor.rgb*uTepi*smoothstep(.55,.85,rim)*uRim;\n#include <opaque_fragment>');
+    if (pijar) f = f.replace('#include <opaque_fragment>', `outgoingLight+=diffuseColor.rgb*${pijar.toFixed(2)};\n#include <opaque_fragment>`); // menyala sendiri di laut dalam
+    if (tembus) f = 'uniform float uTembus;\n' + f.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n { float hl=(1.-smoothstep(uTembus-2.4,uTembus-1.2,vViewPosition.z))*(1.-smoothstep(1.1,2.1,length(vViewPosition.xy))); if(uTembus>0. && hl>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))*.96+.02) discard; }'); // benda di antara kamera dan pemain jadi tembus
     s.fragmentShader = f;
   }; return m;
 }

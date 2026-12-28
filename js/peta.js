@@ -1,4 +1,4 @@
-// Lima peta. Tiap level punya jalan, bentuk tanah, tumbuhan, jam, dan satwa sendiri. z turun = maju.
+// Dua map, masing-masing lima level. Tiap level punya jalan, bentuk tanah, tumbuhan, jam, dan satwa sendiri. z turun = maju.
 import { sin, cos, halus } from './alat.js';
 // Cahaya: zenit, tengah, kaki langit, kabut, surya, kuat, langit, kuat, malam 0-1, arah surya, tinggi surya, kabut dekat, kabut jauh, gunung jauh, gunung dekat
 export const JAM = {
@@ -12,6 +12,17 @@ export const JAM = {
   senja: ['#3b4f9a', '#e58a7d', '#ffb066', '#e0a088', '#ff9a62', 2.5, '#f6d2d4', 2.1, .2, -2.4, .24, 40, 260, '#80638c', '#94687a'],
   malam: ['#08153c', '#1b3168', '#4a5f9a', '#2c4275', '#b9ceff', 1.35, '#8fa8ea', 1.3, 1, .6, .9, 40, 260, '#2a3a66', '#33497a'],
   terbit: ['#5a86cc', '#ffc4a0', '#ffe2a0', '#ffd9b8', '#ffcf90', 2.6, '#ffe6da', 1.5, 0, -2.0, .4, 60, 330, '#a58aa0', '#c79a8c'],
+  pantaiPagi: ['#3f9be4', '#a8def6', '#fff0d2', '#e4f0ea', '#fff0cc', 2.7, '#eaf4ff', 1.6, 0, 1.0, .7, 60, 340, '#8fc3cf', '#86b89a'],
+  pantai: ['#1c86e6', '#79cdf8', '#eefaf4', '#d6eef4', '#fffaf0', 2.9, '#e4f4ff', 1.6, 0, .4, 1.15, 70, 380, '#84bccb', '#78ae90'],
+  bakauPagi: ['#4f9fc0', '#b5dccb', '#f3efc4', '#c4dcc2', '#fff0ba', 2.6, '#dcefe0', 1.8, 0, -.9, .7, 16, 120, '#7fae98', '#5f9878'],
+  bakauSore: ['#4a86b8', '#f0c890', '#ffd98c', '#e6cf9c', '#ffcf86', 2.7, '#f6ead2', 1.8, 0, 1.2, .5, 22, 150, '#9a9a7c', '#7f8f62'],
+  lautEmas: ['#4a7fd0', '#ffb978', '#ffe2a0', '#ffd0a0', '#ffc06a', 2.9, '#ffe6cc', 1.5, 0, 1.9, .3, 70, 380, '#a88fa8', '#8f7f86'],
+  karangPagi: ['#8fe6ff', '#3cb6e6', '#2a9fd4', '#2a9fd4', '#f6ffe9', 2.7, '#bdeeff', 2.2, 0, .5, 1.25, 9, 78, '#2a9fd4', '#2a9fd4'],
+  karangSiang: ['#b2f2ff', '#4cc4ec', '#2fa9da', '#2fa9da', '#fffbe6', 2.9, '#c9f3ff', 2.2, 0, -.4, 1.3, 10, 86, '#2fa9da', '#2fa9da'],
+  karamPagi: ['#4fb4cf', '#1f7fa8', '#176a92', '#176a92', '#d8fff0', 2.3, '#9fdcea', 2.1, .1, .4, 1.2, 7, 66, '#176a92', '#176a92'],
+  karamSore: ['#3f8fbf', '#1b5f94', '#154f80', '#154f80', '#c4eaff', 2.1, '#8fc4ea', 2.1, .25, -.5, 1.1, 7, 60, '#154f80', '#154f80'],
+  palung: ['#0d2a5c', '#0a1f49', '#0a1c42', '#0a1c42', '#9fc8ff', 1.5, '#7f9ff0', 1.7, .8, .5, 1.1, 7, 58, '#0a1c42', '#0a1c42'],
+  palungTerang: ['#1f4f94', '#153a78', '#12336c', '#12336c', '#bfe0ff', 1.8, '#94b8ff', 1.9, .6, -.4, 1.2, 8, 66, '#12336c', '#12336c'],
 };
 const lama = z => 10 * sin(z * .045) + 4 * sin(z * .021 + 1);
 // temu: [satwa, z, jarak dari jalan, skala, cara]
@@ -31,4 +42,20 @@ export const PETA = [
   { no: 4, nama: 'Puncak di atas awan', jam: ['senja', 'malam'], jamNama: 'Senja ke malam', mulai: -48, lokasi: -114, akhir: null, lebar: 13, bukit: -1.5, gel: 1.4, batas: 13, jalur: z => lama(z) + 6 * sin((z + 110) * .13) * halus(-112, -100, z), dasar: [[20, 6], [-40, 13], [-62, 15.5], [-90, 20], [-112, 25.6], [-140, 26], [-165, 14], [-200, -10]],
     rumput: ['#5f8f5a', '#83a566', '#a9b877'], tanah: '#9a8272', batu: '#8f8b96', pohon: [[9, 6], [2, 3]], padat: .36, maksPohon: 90, rapat: 3.8, tinggiRumput: .8, pakis: 30, bunga: 760, jamur: 0, semak: ['#7d8f58', '#a56a4a', '#8f9a5c'], kolam: [], gunung: ['kerucut', 'kerucut'], awan: 1, warnaBunga: ['#fffdf0', '#fff4c8', '#f3ecff', '#ffe0ee'],
     temu: [['komodo', -59, 5.4, 1, 'jejak'], ['anoa', -69, -5.6, 1, 'foto'], ['cenderawasih', -79, 4.4, 1.9, 'foto'], ['tarsius', -89, -4.2, 1.7, 'cari'], ['kukang', -99, 4.4, 1.5, 'cari']] },
+  // ---------- Map 2: Samudra Biru. pesisir = laut di satu sisi, bakau = tergenang, laut = di bawah air. temu keenam = tinggi berenang
+  { no: 5, map: 1, nama: 'Pantai pasir putih', jam: ['pantaiPagi', 'pantai'], jamNama: 'Pagi yang cerah', mulai: 112, lokasi: 50, akhir: 26, lebar: 20, bukit: .5, gel: 1.1, batas: 14, pesisir: 1, air: 1.5, jalur: z => 9 * sin(z * .052) + 3 * sin(z * .021 + 1), dasar: [[200, 3.1], [-80, 3.1]], warnaAir: ['#5fdcd2', '#1479c4'],
+    rumput: ['#ecd7a8', '#f4e4c0', '#fbf0d6'], helai: ['#7fae4a', '#97bf58', '#b3cc6a'], sela: .57, tanah: '#e0c08a', batu: '#c9b592', pohon: [[6, 8], [3, 1]], padat: .42, maksPohon: 70, rapat: 4.6, tinggiRumput: .9, kecilSemak: .5, pakis: 0, bunga: 240, jamur: 0, semak: ['#7fae52', '#97b85a', '#6a9f4c'], kolam: [], gunung: ['tunggal', 'rendah'], ikon: 2, kosong: z => [[z(50) + 3, 50, 9]],
+    temu: [['maleo', 97, -5.4, 1.15, 'jejak'], ['kepiting', 82, 4.6, 1.7, 'cari'], ['pelikan', 67, 5.6, 1.2, 'foto']] },
+  { no: 6, map: 1, nama: 'Hutan bakau', jam: ['bakauPagi', 'bakauSore'], jamNama: 'Pasang surut', mulai: 96, lokasi: 26, akhir: 4, lebar: 22, bukit: .3, gel: .9, batas: 9, bakau: 1, air: 1.86, jalur: z => 8 * sin(z * .07) + 4 * sin(z * .031 + 2), dasar: [[200, 2.3], [-80, 2.3]], warnaAir: ['#8fb89a', '#3f7f7a'],
+    rumput: ['#7f6e50', '#94805c', '#6f7a4c'], helai: ['#5f8f4a', '#7aa352', '#8fae5a'], sela: .5, tanah: '#a5865c', batu: '#85806c', pohon: [[7, 9], [0, 1]], padat: .62, maksPohon: 210, rapat: 3.7, tinggiRumput: 1.1, pakis: 60, bunga: 90, jamur: 12, semak: ['#4f8f52', '#5f9f56', '#3f7f4a'], kolam: [], gunung: ['hutan', 'hutan'], sinar: 1, ikon: 0, kosong: z => [[z(26), 26, 9]],
+    temu: [['berang', 82, -5, 1.25, 'jejak'], ['rajaudang', 69, 4.4, 2.4, 'foto'], ['gelodok', 56, -4.6, 2.2, 'cari'], ['buaya', 42, 6.4, 1, 'foto']] },
+  { no: 7, map: 1, nama: 'Terumbu karang', jam: ['karangPagi', 'karangSiang'], jamNama: 'Laut dangkal', mulai: 90, lokasi: 26, akhir: 4, lebar: 24, bukit: .6, gel: 2.6, batas: 15, laut: 1, atap: 15, kaustik: .3, jalur: z => 10 * sin(z * .064) + 4 * sin(z * .03 + 1), dasar: [[130, 6], [90, 5], [50, 2.4], [26, 2], [-10, 0], [-60, -5]],
+    rumput: ['#e8dcb0', '#f2e8c6', '#d8d0a0'], helai: ['#4fb88a', '#6fcf8f', '#3f9f8f'], sela: .5, tanah: '#f6e6bc', batu: '#a08fa8', pohon: [[10, 4], [11, 4], [12, 5], [13, 3], [14, 3]], padat: .62, maksPohon: 190, rapat: 2.9, tinggiRumput: .95, kecilSemak: .5, pakis: 130, bunga: 420, jamur: 26, semak: ['#e87fae', '#a07fe0', '#ff9f5f'], warnaBunga: ['#ff8fc0', '#ffb25f', '#c9a0ff', '#8ff0d8', '#fff0a0'], kolam: [], gunung: ['rendah', 'hutan'], sinar: 1, ikan: ['#ffd23c', '#ff7f5f', '#4fd0ff'], ikon: 4, kosong: z => [[z(26), 24, 11]],
+    temu: [['kudalaut', 78, -4.4, 1.7, 'foto', .5], ['bintang', 66, 4.6, 1.8, 'cari'], ['kakaktua', 54, -5.4, 1.7, 'foto', .8], ['pari', 41, 6.6, 1.35, 'foto', 1.5]] },
+  { no: 8, map: 1, nama: 'Kapal karam', jam: ['karamPagi', 'karamSore'], jamNama: 'Laut biru', mulai: 90, lokasi: 26, akhir: 4, lebar: 25, bukit: .7, gel: 2.4, batas: 15, laut: 1, atap: 24, kaustik: .28, jalur: z => 9 * sin(z * .058 + 1) + 4 * sin(z * .027), dasar: [[130, 6], [90, 4], [50, 2], [26, 1.4], [-10, -1], [-60, -7]],
+    rumput: ['#a9b79a', '#bcc7a4', '#8fa68c'], helai: ['#3f9f6a', '#5fb872', '#2f8a6a'], sela: .36, tanah: '#d9cfa6', batu: '#6f7f8f', pohon: [[15, 9], [11, 2], [13, 2]], padat: .56, maksPohon: 170, rapat: 3.1, tinggiRumput: 1.5, kecilSemak: .55, pakis: 220, bunga: 160, jamur: 20, semak: ['#5fa08a', '#7f78c0', '#c97f8f'], warnaBunga: ['#c9a0ff', '#8ff0d8', '#ffb0c8'], kolam: [], gunung: ['rendah', 'hutan'], sinar: 1, ikan: ['#c9e4f4', '#ffd23c'], ikon: 5, kosong: z => [[z(26), 25, 11], [z(60) + 11, 58, 8]],
+    temu: [['dugong', 77, -6.4, 1.3, 'foto', .5], ['belangkas', 62, -4.8, 1.8, 'jejak'], ['hiupaus', 44, 8, 1.5, 'foto', 1.7]] },
+  { no: 9, map: 1, nama: 'Laut dalam', jam: ['palung', 'palungTerang'], jamNama: 'Gelap bercahaya', mulai: 92, lokasi: 18, akhir: null, henti: 6, lebar: 22, bukit: .9, gel: 2.8, batas: 14, laut: 1, dalam: 1, jalur: z => 9 * sin(z * .06 + 2) + 4 * sin(z * .029 + 1), dasar: [[130, 5], [90, 3], [50, .5], [18, 0], [-10, 0], [-60, -4]],
+    rumput: ['#44507c', '#53608e', '#3b466e'], helai: ['#3fd0c0', '#5f9fff', '#9f7fff'], sela: .56, tanah: '#7f86b4', batu: '#3b4266', pohon: [[16, 5], [12, 4], [14, 4], [13, 3]], padat: .54, maksPohon: 150, rapat: 3.3, tinggiRumput: .9, kecilSemak: .4, pakis: 110, bunga: 300, jamur: 24, semak: ['#3f4f9a', '#5f4a9f', '#2f6a8f'], warnaBunga: ['#7ffff0', '#ff9ff0', '#ffe07f', '#9fb0ff'], kolam: [], gunung: ['rendah', 'hutan'], ikan: ['#8fd8ff', '#d0a0ff'], ikon: 4, kosong: z => [[z(18), 14, 13]],
+    temu: [['ubur', 79, -4.6, 1.5, 'foto', 1], ['nautilus', 66, 4.8, 2, 'foto', .9], ['lentera', 53, -5, 2, 'cari', .5], ['rajalaut', 40, 6, 1.7, 'foto', .7]] },
 ];
