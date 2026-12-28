@@ -3,7 +3,7 @@
 const HIDUNG = 0, BAHU = [11, 12], PINGGUL = [23, 24], LUTUT = [25, 26], KAKI = [27, 28], TANGAN = [15, 16];
 const { abs, max, min, hypot, exp } = Math, jepit = (v, a = 0, b = 1) => min(b, max(a, v));
 // Semua batas memakai satuan u, yaitu panjang badan (bahu ke pinggul) saat ukur awal, jadi sama untuk anak dan orang dewasa.
-export const BATAS = { lompat: .16, lompatTanpaKaki: .24, kaki: .1, jongkok: .3, bangun: .17, tahanJongkok: .2, angkat: .13, mundur: .87, pulihMundur: .93, maju: 1.17, pulihMaju: 1.1, geser: .4, geserPenuh: 1.05, miring: .24 };
+export const BATAS = { lompat: .16, lompatTanpaKaki: .24, kaki: .1, lompatLari: .32, kakiLari: .2, bedaLari: .13, jongkok: .3, bangun: .17, tahanJongkok: .2, angkat: .13, mundur: .87, pulihMundur: .93, maju: 1.17, pulihMaju: 1.1, geser: .4, geserPenuh: 1.05, miring: .24 };
 export function buatPembaca() {
   let dasar = null, contoh = [], hilang = 0, tL = 0, sk = 1, dy = 0, jongkok = false, turunSejak = 0, udara = false, udaraSejak = 0, beku = 0, sisi = 0, ganti = [], arahZ = 0, xh = 0, hipL = 0, vh = 0;
   const O = { siap: false, ukur: 0, ada: false, utuh: false, x: 0, y: 0, b: 0, g: 0, skala: 1, aksi: 'diam' };
@@ -26,7 +26,9 @@ export function buatPembaca() {
     const naikHip = (D.hip - hip.y) / u, naikBahu = (D.bahu - bahu.y) / u, naikKaki = kaki ? kaki.map((y, i) => (D.kaki[i] - y) / u) : null, panjangKaki = kaki ? (max(...kaki) - hip.y) / (D.tinggi * sk) : null;
     O.info = [naikHip, panjangKaki, vh, ...(naikKaki || [])];
     // lompat: pinggul, bahu, dan kedua kaki naik bersama dengan cepat
-    if (!udara && t > beku && vh > .9 && (naikKaki ? naikHip > BATAS.lompat && naikBahu > BATAS.lompat && min(...naikKaki) > BATAS.kaki : naikHip > BATAS.lompatTanpaKaki && naikBahu > BATAS.lompatTanpaKaki)) { udara = true; jongkok = false; turunSejak = 0; udaraSejak = t; }
+    // saat lari di tempat badan memantul dan tumit naik bergantian: lompat baru dihitung bila tinggi dan kedua kaki naik sama rata
+    const berlari = ganti.length >= 2 && t - ganti.at(-1) < .6;
+    if (!udara && t > beku && vh > .9 && (berlari ? naikKaki && naikHip > BATAS.lompatLari && naikBahu > BATAS.lompatLari && min(...naikKaki) > BATAS.kakiLari && abs(naikKaki[0] - naikKaki[1]) < BATAS.bedaLari : naikKaki ? naikHip > BATAS.lompat && naikBahu > BATAS.lompat && min(...naikKaki) > BATAS.kaki : naikHip > BATAS.lompatTanpaKaki && naikBahu > BATAS.lompatTanpaKaki)) { udara = true; jongkok = false; turunSejak = 0; udaraSejak = t; }
     if (udara && (t - udaraSejak > .9 || (t - udaraSejak > .16 && naikHip < .1))) { udara = false; beku = t + .3; }
     // jongkok: pinggul turun dan kaki memendek
     const rendah = -naikHip > (jongkok ? BATAS.bangun : BATAS.jongkok) && (panjangKaki === null || panjangKaki < (jongkok ? .88 : .8)); if (!rendah) { if (jongkok) beku = t + .25; jongkok = false; turunSejak = 0; } else if (!udara) { turunSejak ||= t; if (t - turunSejak >= BATAS.tahanJongkok) jongkok = true; }

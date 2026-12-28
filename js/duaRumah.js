@@ -2,9 +2,9 @@
 // Game berjalan di layar ini saja. Rumah lain menerima gambar, suara, dan salinan papan tulisannya.
 import { Jarak, kodeBaru, AKHIRAN } from './jarak.js';
 const $ = i => document.getElementById(i), NAMA = { alid: 'Khalid', sha: 'Shadirra' }, SEMUA = ['alid', 'sha'], jepit = v => Math.max(-1, Math.min(1, v));
-const CERMIN = ['misi', 'tanda', 'ajak', 'panel', 'dialog', 'kabar', 'lembar', 'tabir', 'bingkai', 'polaroid', 'kilat', 'duaInfo'], DI_HUD = new Set(['misi', 'tanda', 'ajak']);
+const CERMIN = ['misi', 'tanda', 'ajak', 'panel', 'dialog', 'kabar', 'lembar', 'tabir', 'bingkai', 'polaroid', 'kilat', 'duaInfo', 'vr'], DI_HUD = new Set(['misi', 'tanda', 'ajak']);
 export function pasangDua(G, { stik, Suara, mulai, lanjut, aksi }) {
-  const pad = {}, D = { aktif: false, pad, mainkan: false }; G.dua = D; for (const n of SEMUA) pad[n] = { x: 0, y: 0, b: 0, g: 0, ada: false, siap: false, t: 0, lama: 0, sejak: 0, pilih: 0, sudah: false, terkirim: {} };
+  const pad = {}, D = { aktif: false, pad, mainkan: false }; G.dua = D; for (const n of SEMUA) pad[n] = { x: 0, y: 0, b: 0, g: 0, ada: false, siap: false, t: 0, lama: 0, sejak: 0, pilih: 0, tenaga: 0, hilang: 0, lompatT: 0, sudah: false, terkirim: {} };
   let kode; try { kode = sessionStorage.duaKhalid; } catch { } if (!/^[a-z2-7]{9}$/.test(kode || '')) { kode = kodeBaru(); try { sessionStorage.duaKhalid = kode; } catch { } }
   let media = null, relay = false, jalan = null; const siaran = () => { try { if (!media) { media = G.r.domElement.captureStream(30); const s = Suara.aliran(); if (s) for (const t of s.getAudioTracks()) media.addTrack(t); } return media; } catch (e) { console.warn(e); return null; } };
   const tautan = n => new URL(`gerak.html?r=${kode}${AKHIRAN[n]}`, location.href).href;
@@ -29,19 +29,23 @@ export function pasangDua(G, { stik, Suara, mulai, lanjut, aksi }) {
   };
   function berangkat() { if (G.main) return; $('lembar').classList.add('sembunyi'); $('lembar').innerHTML = ''; D.mainkan = D.aktif = true; const i = document.createElement('div'); i.id = 'duaInfo'; document.body.append(i); document.body.classList.add('pakaiHP'); const ada = SEMUA.find(n => pad[n].siap); if (ada && !pad[G.pemain.siapa].siap) [G.pemain, G.teman] = [G.teman, G.pemain]; mulai(); }
   // --- tiap bingkai
-  let infoLama = '', cerminT = 0; const PETUNJUK = { jalan: 'Jalan di tempat untuk maju, langkah mundur untuk mundur, geser badan untuk belok, jongkok untuk mengambil', pilih: 'Geser badan untuk memilih, jongkok untuk oke', kata: 'Lompat untuk lanjut' };
+  let infoLama = '', cerminT = 0, tahanT = 0, tL = 0; const PETUNJUK = { jalan: 'Lari di tempat untuk maju, makin lama makin kencang. Condong untuk belok. Lompat untuk mengambil', pov: 'Condong untuk memilih pijakan, lompat untuk melompat ke sana', pilih: 'Geser badan untuk memilih, lompat untuk oke', kata: 'Lompat untuk lanjut' };
+  // panah kecil ke arah tujuan. Hanya penunjuk, tokoh tetap bebas berjalan ke mana saja
+  const arah = mode => { if (mode !== 'jalan' || !G.tuju) return ''; const a = G.pemain.g.position, x = G.tuju.x - a.x, z = G.tuju.z - a.z, y = G.yaw(), d = Math.round(Math.atan2(Math.cos(y) * x - Math.sin(y) * z, -(Math.sin(y) * x + Math.cos(y) * z)) * 8 / Math.PI) * 22.5; return `<span class="panah"><svg viewBox="0 0 24 24" style="transform:rotate(${d}deg)"><path d="M12 2l8 18-8-5-8 5z" fill="currentColor"/></svg></span>`; };
   D.tiap = () => {
-    const t = performance.now(); if (!jalan) return; for (const n of SEMUA) { const p = pad[n]; if (p.ada && t - p.t > 900) p.x = p.y = p.b = p.g = 0; }
+    const t = performance.now(), dt = Math.min(.1, (t - tL) / 1000); tL = t; if (!jalan) return; if (tahanT && t > tahanT) { tahanT = 0; stik.lepas(); } for (const n of SEMUA) { const p = pad[n]; if (p.ada && t - p.t > 900) p.x = p.y = p.b = p.g = 0; }
     if (!D.mainkan) { if ($('ruangDua')) { for (const n of SEMUA) { const p = pad[n]; if (p.b & 2 && !p.sudah && p.siap) { p.sudah = true; G.bunyi.benar?.(); G[n].lakukan('sorak', 1.4); gambar(); } } if (SEMUA.every(n => pad[n].siap && pad[n].sudah)) berangkat(); } return; }
     D.aktif = SEMUA.some(n => pad[n].ada); stik.paksa = D.aktif; if (!D.aktif) return; const mode = stik.mode();
     if (G.kendali && !G.bawa && !pad[G.pemain.siapa].ada && pad[G.teman.siapa].ada) [G.pemain, G.teman] = [G.teman, G.pemain];
     for (const n of SEMUA) {
-      const p = pad[n], o = G[n], baru = p.b & ~p.lama, lepas = p.lama & ~p.b; p.lama = p.b; o.jongkok = p.ada && !!(p.b & 1); if (!p.ada) continue;
-      if (mode === 'jalan') { p.pilih = 0; if (baru & 2 && o.tanah) { o.vy = 6; o.tanah = false; G.bunyi.lompat(); } if (baru & 1) aksi(n); }
-      else { if (baru & 2 && mode === 'kata') lanjut(); if (baru & 1) mode === 'pilih' ? stik.tekan(1) : lanjut(); if (lepas & 1) stik.lepas(); const s = Math.abs(p.x) > .45 ? Math.sign(p.x) : 0; if (!s) p.pilih = 0; else if (mode === 'pilih' && t > p.pilih) { const awal = !p.pilih; p.pilih = t + (awal ? 1000 : 750); stik.linier(s); } }
+      const p = pad[n], o = G[n], baru = p.b & ~p.lama; p.lama = p.b; p.hilang = p.siap ? 0 : p.hilang + dt; o.jongkok = p.ada && !!(p.b & 1); if (!p.ada) continue;
+      if (G.pov) { if (!G.pov.boleh(n)) continue; if (baru & 2) G.pov.loncat(); const s = Math.abs(p.x) > .35 ? Math.sign(p.x) : 0; if (!s) p.pilih = 0; else if (t > p.pilih) { p.pilih = t + 900; G.pov.geser(s); } continue; }
+      if (mode === 'jalan') { p.pilih = 0; if (baru & 2) { if (o.tanah) { o.vy = G.daya(); o.tanah = false; G.bunyi.lompat(); } aksi(n); } }
+      else { if (baru & 2) { if (mode === 'pilih') { stik.tekan(1); tahanT = t + 3600; } else lanjut(); } // lompat = oke. Tombol yang perlu ditahan tetap tertekan sebentar
+        const s = Math.abs(p.x) > .45 ? Math.sign(p.x) : 0; if (!s) p.pilih = 0; else if (mode === 'pilih' && t > p.pilih) { const awal = !p.pilih; p.pilih = t + (awal ? 1000 : 750); stik.linier(s); } }
       if (p.g && t - p.sejak > 1700 && o.gaya === 'diam') { p.sejak = t; o.lakukan(p.g === 2 ? 'sorak' : 'lambai', 1.5); }
     }
-    const info = SEMUA.map(n => `<span class="${pad[n].ada ? 'ada' : ''}"><img src="foto/${n}.webp" alt="">${pad[n].ada ? pad[n].siap ? '' : 'mencari badan' : 'belum masuk'}</span>`).join('') + `<p>${PETUNJUK[mode]}</p>`; if (info !== infoLama) $('duaInfo').innerHTML = infoLama = info;
+    const info = SEMUA.map(n => `<span class="${pad[n].ada ? 'ada' : ''}"><img src="foto/${n}.webp" alt="">${pad[n].ada ? pad[n].siap ? '' : 'mencari badan' : 'belum masuk'}${mode === 'jalan' && pad[n].siap ? `<b class="tenaga">${[1, 2, 3, 4, 5].map(k => `<i class="${pad[n].tenaga * 5 >= k - .5 ? 'isi' : ''}"></i>`).join('')}</b>` : ''}</span>`).join('') + arah(mode) + `<p>${PETUNJUK[G.pov ? 'pov' : mode]}</p>`; if (info !== infoLama) $('duaInfo').innerHTML = infoLama = info;
     if (t - cerminT > 100) { cerminT = t; cermin(); }
   };
   // Salinan papan tulisan untuk rumah lain: hanya bagian yang berubah

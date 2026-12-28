@@ -11,15 +11,15 @@ export function pasangStik(G, { pj, aksi, lompat, ganti, peta, buku, lanjut }) {
   const sorot = e => { if (pilih === e) return; pilih?.classList.remove('sorotHP'); pilih = e; if (e) { e.classList.add('sorotHP'); e.scrollIntoView?.({ block: 'nearest' }); } };
   const pusat = e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
   const lepasTahan = () => { tahan?.dispatchEvent(new PointerEvent('pointerup')); tahan = null; };
-  function geser(dx, dy) { if (!pilih) return; const [a, c] = pusat(pilih); let m = 1e9, k = null; for (const e of calon()) { if (e === pilih) continue; const [u, v] = pusat(e), p = u - a, q = v - c, maju = p * dx + q * dy, samping = Math.abs(p * dy - q * dx); if (maju < 6 || samping > maju * 2.5) continue; const s = maju + samping * 1.8; if (s < m) { m = s; k = e; } } if (k) { sorot(k); G.bunyi.kecil(); } }
+  function geser(dx, dy) { if (!pilih) return; const [a, c] = pusat(pilih); let m = 1e9, k = null; for (const e of calon()) { if (e === pilih) continue; const [u, v] = pusat(e), p = u - a, q = v - c, maju = p * dx + q * dy, samping = Math.abs(p * dy - q * dx); if (maju < 6 || samping > maju * 2.5) continue; const s = maju + samping * 1.8; if (s < m) { m = s; k = e; } } if (k) { sorot(k); if (G.pov && k.dataset.l) G.pov.pilih(+k.dataset.l); G.bunyi.kecil(); } }
   function tekan(n) {
-    G.Suara.mulaiSuara(); const kata = tampak($('dialog'));
+    G.Suara.mulaiSuara(); if (G.pov) { if (n & 3) G.pov.loncat(+(pilih?.dataset.l ?? G.pov.lajur)); return; } const kata = tampak($('dialog'));
     if (n & 2) { if (kata && !G.kendali) lanjut(); else if (tampak($('tutup'))) $('tutup').click(); else lompat(); }
     if (n & 1) { if (pilih) { if (pilih.classList.contains('simpul') && !pilih.onclick) lanjut(); else if (pilih.classList.contains('tahan')) { tahan = pilih; pilih.dispatchEvent(new PointerEvent('pointerdown')); } else pilih.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); } else if (kata && !G.kendali) lanjut(); else aksi(); }
     if (n & 4) ganti(); if (n & 8 && G.main) peta(); if (n & 16 && G.main) buku();
   }
   // Dipakai duaRumah.js: gerakan tubuh memakai sorotan yang sama
-  stik.mode = () => pilih ? 'pilih' : tampak($('dialog')) && !G.kendali ? 'kata' : 'jalan'; stik.tekan = tekan; stik.lepas = lepasTahan;
+  stik.mode = () => pilih ? 'pilih' : tampak($('dialog')) && !G.kendali ? 'kata' : 'jalan'; stik.tekan = tekan; stik.sorot = sorot; stik.lepas = lepasTahan;
   stik.linier = s => { const l = calon().map(e => [e, ...pusat(e)]).sort((a, c) => Math.abs(a[2] - c[2]) > 50 ? a[2] - c[2] : a[1] - c[1]).map(e => e[0]); if (l.length < 2) return; sorot(l[(l.indexOf(pilih) + s + l.length) % l.length]); G.bunyi.kecil(); };
   // Dipanggil tiap bingkai
   stik.tiap = () => {

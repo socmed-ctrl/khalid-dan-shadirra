@@ -1,4 +1,5 @@
 // Lima bab cerita. Tiap bab: datang ke tempatnya, bantu satwa, dapat satu cahaya.
+// Level 3 memakai mode petualang di jembatan sungai, sesudah tugasnya. Level lain sebelum tugasnya.
 import * as THREE from 'three';
 import { G } from './main.js';
 import { acak, lerp, jepit, gabung, mat, kanvas, PI, sin, cos } from './alat.js';
@@ -6,6 +7,7 @@ import { U, toon, jala, warnaTitik } from './bahan.js';
 import { jalurX, tinggi, sungaiZ, LUBANG, POHON, AIR, BENDUNG, K, KOLAM } from './dunia.js';
 import { SATWA } from './cerita.js';
 import { buat, potret, pijar } from './satwa.js';
+import { pov } from './pov.js';
 import { siapkan2, hitung, ukur, campur, nada, bentuk } from './misi2.js';
 export const V3 = THREE.Vector3, B = new THREE.SphereGeometry(1, 18, 13), b = (x, y, z, a, c, d, w, rx = 0, ry = 0, rz = 0) => [B, mat(x, y, z, a, c, d, rx, ry, rz), w], pipa = (p, r, w, n = 14) => [new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(q => new V3(...q))), n, r, 7), null, w], tabung = (x, y, z, r0, r1, h, w, rx = 0, ry = 0, rz = 0) => [new THREE.CylinderGeometry(r0, r1, h, 14), mat(x, y, z, 1, 1, 1, rx, ry, rz), w];
 export const J = (l, induk = G.scene, gr = .009) => { const m = jala(gabung(l), warnaTitik, { garis: gr, terima: true }); induk.add(m); return m; }, grup = (x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); G.scene.add(g); return g; }, acakUrut = l => l.map(x => [Math.random(), x]).sort((a, c) => a[0] - c[0]).map(x => x[1]);
@@ -41,7 +43,7 @@ export function pasangLevel(n) { // isi satu peta
 }
 const b_ = (x, y, z) => b(x, y, z, .55, .33, .48, '#9a948c');
 const hidupkan = k => { T.hidup = k; const w = ['#a5d65a', '#8cc84e', '#c4e06a']; T.tajuk.forEach((m, i) => m.material.color.set('#a9aa93').lerp(new THREE.Color(w[i % 3]), k)); };
-export async function jalankan(n) { G.kendali = true; G.tugas(n, 'Jelajahi ' + K.nama.toLowerCase()); G.bicara('lv' + n).then(() => n === 0 && !G.data.bab && G.bicara('buka6')); await temu(n); await [tumbuh, cocok, sebab, tanam, puncak, hitung, ukur, campur, nada, bentuk][n](n); if (K.akhir !== null) { await T.gerbang.buka(); G.lewatGerbang = true; const x = jalurX(K.akhir), z = K.akhir; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: pijar(), color: '#ffe08a', blending: THREE.AdditiveBlending, depthWrite: false })); s.position.set(x, tinggi(x, z) + 1.4, z); s.scale.setScalar(5); G.scene.add(s); G.tugas(n, K.laut ? 'Lewati gerbang rumput laut' : 'Lewati gerbang bunga', { x, z }); G.bicara(n > 4 ? 'gerbang2' : 'gerbang'); await sampai(x, z, 2.2); G.kendali = false; G.bunyi.menang(); } }
+export async function jalankan(n) { G.kendali = true; G.tugas(n, 'Jelajahi ' + K.nama.toLowerCase()); G.bicara('lv' + n).then(() => n === 0 && !G.data.bab && G.bicara('buka6')); if (n === 2) G.batasMaju = -20; await temu(n); if (n !== 2) await pov(n); await [tumbuh, cocok, sebab, tanam, puncak, hitung, ukur, campur, nada, bentuk][n](n); if (n === 2) await pov(n); if (K.akhir !== null) { await T.gerbang.buka(); G.lewatGerbang = true; const x = jalurX(K.akhir), z = K.akhir; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: pijar(), color: '#ffe08a', blending: THREE.AdditiveBlending, depthWrite: false })); s.position.set(x, tinggi(x, z) + 1.4, z); s.scale.setScalar(5); G.scene.add(s); G.tugas(n, K.laut ? 'Lewati gerbang rumput laut' : 'Lewati gerbang bunga', { x, z }); G.bicara(n > 4 ? 'gerbang2' : 'gerbang'); await sampai(x, z, 2.2); G.kendali = false; G.bunyi.menang(); } }
 export async function pembuka() { const p = G.pemain.g.position, x = p.x; G.kendali = false; for (const o of [G.alid, G.sha]) o.arah = o.g.rotation.y = .1; await G.fokus([x + .5, p.y + 1.6, p.z + 4], [x + .45, p.y + 1.15, p.z], .8); G.kikoDi = new V3(x + .45, p.y + 1.95, p.z + .5); G.alid.lakukan('lambai', 2); G.sha.lakukan('damai', 2); await G.bicara('buka1'); }
 
 // ---------- perjumpaan satwa di sepanjang jalan
