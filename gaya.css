@@ -78,3 +78,5 @@ body:has(#lembar.penuh:not(.sembunyi)) #dialog{left:16px;right:auto;transform:no
 @media(prefers-reduced-motion:reduce){.putar::before,.holoLayar{animation:none}}
 
 @media(max-height:480px) and (orientation:landscape){#mula .tokoh img{width:64px;height:64px}#mula .tokoh{padding:6px 12px;font-size:17px}#mula .tombol{font-size:16px;padding:9px 16px}#mula .baris{gap:7px;margin-top:6px}#judul h1{font-size:46px}#judul h2{font-size:17px}}
+body:has(#menu:not(.sembunyi)) #duaInfo{display:none}
+@media(min-width:761px) and (pointer:fine){body:has(#qr:not(.sembunyi)) #pakaiKam{display:none}}
