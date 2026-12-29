@@ -23,14 +23,14 @@ export function pasangStik(G, { pj, aksi, lompat, ganti, peta, buku, lanjut }) {
   stik.linier = s => { const l = calon().map(e => [e, ...pusat(e)]).sort((a, c) => Math.abs(a[2] - c[2]) > 50 ? a[2] - c[2] : a[1] - c[1]).map(e => e[0]); if (l.length < 2) return; sorot(l[(l.indexOf(pilih) + s + l.length) % l.length]); G.bunyi.kecil(); };
   // Dipanggil tiap bingkai
   stik.tiap = () => {
-    if (stik.ada && G.kursor?.aktif) { if (pilih) sorot(null); pj.x = pj.y = 0; if (++segar % 12 === 0) G.kursor.segar(); return; }
+    if ((stik.ada || stik.paksa) && G.kursor?.aktif) { if (pilih) sorot(null); pj.x = pj.y = 0; if (++segar % 12 === 0) G.kursor.segar(); return; }
     if (!stik.ada && !stik.paksa) { if (pilih) sorot(null); return; } const c = calon(); if (!c.includes(pilih)) sorot(c.find(e => e.matches('#mulai, .kini, #tutup, #jelajah')) || c[0] || null); if (tahan && !tahan.isConnected) tahan = null;
     if (pilih) { pj.x = pj.y = 0; const l = Math.hypot(x, y), t = performance.now(); if (l < .45) ulang = 0; else if (t > ulang && !tahan) { ulang = t + (ulang ? 260 : 420); Math.abs(x) > Math.abs(y) ? geser(Math.sign(x), 0) : geser(0, Math.sign(y)); } } else { pj.x = x; pj.y = y; }
     const k = JSON.stringify({ siapa: G.pemain?.siapa, a: pilih ? 'Pilih' : tampak($('dialog')) && !G.kendali ? 'Lanjut' : tampak($('ajak')) ? $('ajak').textContent : 'Oke' }); if (k !== kabarLama && ws?.readyState === 1) ws.send(kabarLama = k);
   };
   // Mode tangan di HP: t = nyala, dx dy = geseran jari (bagian tinggi layar HP), bit 32 = menekan
-  function tangan(m) { const k = G.kursor; if (!k) return; k.nyala(m.t === 1); if (m.t !== 1) return; const f = v => Number.isFinite(v) ? Math.max(-2, Math.min(2, v)) * innerHeight * 1.5 : 0; if (m.dx || m.dy) k.geser(f(m.dx), f(m.dy)); if (m.b & 32 && !(b & 32)) { G.Suara.mulaiSuara(); k.tekan(); } else if (!(m.b & 32) && b & 32) k.lepas(); }
-  function putus() { G.kursor?.nyala(false); x = y = b = pj.x = pj.y = 0; lepasTahan(); sorot(null); }
+  function tangan(m) { const k = G.kursor; if (!k) return; k.nyala(m.t === 1, 'hp'); if (m.t !== 1) return; const f = v => Number.isFinite(v) ? Math.max(-2, Math.min(2, v)) * innerHeight * 1.5 : 0; if (m.dx || m.dy) k.geser(f(m.dx), f(m.dy)); if (m.b & 32 && !(b & 32)) { G.Suara.mulaiSuara(); k.tekan(); } else if (!(m.b & 32) && b & 32) k.lepas(); }
+  function putus() { G.kursor?.nyala(false, 'hp'); x = y = b = pj.x = pj.y = 0; lepasTahan(); sorot(null); }
   function sambung() {
     ws = new window.Sambungan('game', kode); ws.onrelay = v => { if (!stik.ada) { if (v) gambar(); else kartu.classList.add('sembunyi'); } };
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } if ('pad' in m) { const ada = !!m.pad; if (ada !== stik.ada) { stik.ada = ada; kabarLama = ''; if (!ada) putus(); if (G.main) G.kabar(ada ? 'HP tersambung' : 'HP terputus'); else if (ada) G.bunyi.benar?.(); document.body.classList.toggle('pakaiHP', ada); } gambar(); return; } if (!Number.isFinite(m.x) || !Number.isFinite(m.y) || !Number.isInteger(m.b)) return; tangan(m); const l = Math.max(1, Math.hypot(m.x, m.y)); x = m.x / l; y = m.y / l; const baru = m.b & ~b; if (!(m.b & 1)) lepasTahan(); b = m.b; if (baru) tekan(baru); };

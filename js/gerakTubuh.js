@@ -1,19 +1,30 @@
 // Mengubah 33 titik tubuh (MediaPipe Pose) menjadi perintah game. Murni hitungan, tanpa kamera, supaya bisa diuji di Node.
+// h: letak kursor tangan di layar 0..1 selama satu tangan diangkat setinggi bahu, cukup bahu dan tangan yang terlihat.
 // Keluaran: x kanan-kiri, y maju (-) mundur (+), b tombol (1 jongkok, 2 lompat), g tangan (1 satu tangan, 2 dua tangan).
 const HIDUNG = 0, BAHU = [11, 12], PINGGUL = [23, 24], LUTUT = [25, 26], KAKI = [27, 28], TANGAN = [15, 16];
 const { abs, max, min, hypot, exp } = Math, jepit = (v, a = 0, b = 1) => min(b, max(a, v));
 // Semua batas memakai satuan u, yaitu panjang badan (bahu ke pinggul) saat ukur awal, jadi sama untuk anak dan orang dewasa.
-export const BATAS = { lompat: .16, lompatTanpaKaki: .24, kaki: .1, lompatLari: .32, kakiLari: .2, bedaLari: .13, jongkok: .3, bangun: .17, tahanJongkok: .2, angkat: .13, mundur: .87, pulihMundur: .93, maju: 1.17, pulihMaju: 1.1, geser: .4, geserPenuh: 1.05, miring: .24 };
+export const BATAS = { lompat: .16, lompatTanpaKaki: .24, kaki: .1, lompatLari: .32, kakiLari: .2, bedaLari: .13, jongkok: .3, bangun: .17, tahanJongkok: .2, angkat: .13, mundur: .87, pulihMundur: .93, maju: 1.17, pulihMaju: 1.1, geser: .4, geserPenuh: 1.05, miring: .24, tanganNaik: -.02, tanganTurun: .62 };
 export function buatPembaca() {
-  let dasar = null, contoh = [], hilang = 0, tL = 0, sk = 1, dy = 0, jongkok = false, turunSejak = 0, udara = false, udaraSejak = 0, beku = 0, sisi = 0, ganti = [], arahZ = 0, xh = 0, hipL = 0, vh = 0;
-  const O = { siap: false, ukur: 0, ada: false, utuh: false, x: 0, y: 0, b: 0, g: 0, skala: 1, aksi: 'diam' };
+  let dasar = null, contoh = [], hilang = 0, tL = 0, sk = 1, dy = 0, jongkok = false, turunSejak = 0, udara = false, udaraSejak = 0, beku = 0, sisi = 0, ganti = [], arahZ = 0, xh = 0, hipL = 0, vh = 0, uT = 0, th = -1, tn = 0, tt = 0, hx = 0, hy = 0;
+  const O = { siap: false, ukur: 0, ada: false, utuh: false, x: 0, y: 0, b: 0, g: 0, skala: 1, aksi: 'diam', h: null };
   const nol = aksi => { O.x = O.y = O.b = O.g = 0; O.aksi = aksi; ganti = []; sisi = 0; jongkok = udara = false; turunSejak = 0; return O; };
   O.ulang = () => { dasar = null; contoh = []; O.siap = false; O.ukur = 0; sk = 1; dy = arahZ = xh = vh = 0; nol('ukur'); };
+  // Kursor tangan: diukur dari bahu di sisi yang sama, jadi tidak tergantung jarak ke kamera. Dua tangan di atas = ukur ulang, bukan kursor.
+  function tangan(p, rasio, t, dt, lihat) {
+    if (!p || !BAHU.every(lihat)) { tt += dt; if (tt > .4) { th = -1; O.h = null; } return; }
+    const B2 = BAHU.map(i => p[i]), lebar = hypot((B2[0].x - B2[1].x) * rasio, B2[0].y - B2[1].y), u0 = PINGGUL.every(lihat) ? max(lebar * 1.1, hypot((p[23].x + p[24].x - B2[0].x - B2[1].x) / 2 * rasio, (p[23].y + p[24].y - B2[0].y - B2[1].y) / 2)) : lebar * 1.45; uT = uT ? uT + (u0 - uT) * (1 - exp(-dt / .5)) : u0;
+    const naik = TANGAN.map((i, k) => lihat(i) ? (p[i].y - B2[k].y) / uT : 9), lari = ganti.length >= 2 && t - ganti.at(-1) < .6;
+    if (th < 0) { const k = naik[0] < naik[1] ? 0 : 1; if (naik[k] < BATAS.tanganNaik && naik[1 - k] > .1 && !lari) { tn += dt; if (tn > .22) { th = k; tn = tt = 0; hx = hy = -1; } } else tn = 0; if (th < 0) { O.h = null; return; } }
+    if (naik[th] > BATAS.tanganTurun || naik[1 - th] < BATAS.tanganNaik - .15) { tt += dt; if (tt > .3) { th = -1; tn = 0; O.h = null; } return; } tt = 0;
+    const s = th ? 1 : -1, dx = (B2[th].x - p[TANGAN[th]].x) * rasio / uT, X = jepit(.5 + (dx - s * .35) / 1.35), Y = jepit((naik[th] + .85) / 1.3); if (hx < 0) { hx = X; hy = Y; } const v = hypot(X - hx, Y - hy), a = 1 - exp(-dt / (v > .12 ? .05 : v > .03 ? .11 : .26)); hx += (X - hx) * a; hy += (Y - hy) * a; O.h = [+hx.toFixed(4), +hy.toFixed(4)];
+  }
   // p: titik ternormal 0..1, rasio: lebar dibagi tinggi gambar, t: detik
   O.baca = (p, rasio, t) => {
     const dt = jepit(t - tL, .001, .2); tL = t; const lihat = i => p && p[i] && (p[i].visibility ?? 1) > .5 && p[i].y > -.05 && p[i].y < 1.05;
+    tangan(p, rasio, t, dt, lihat);
     O.ada = !!p && [...BAHU, ...PINGGUL].every(lihat); O.utuh = O.ada && lihat(HIDUNG) && [...LUTUT, ...KAKI].every(lihat);
-    if (!O.ada) { hilang += dt; if (hilang > .5) { if (!O.siap) contoh = [], O.ukur = 0; nol('hilang'); } return O; } hilang = 0;
+    if (!O.ada) { sisi = 0; hilang += dt; if (hilang > .5) { if (!O.siap) contoh = [], O.ukur = 0; nol('hilang'); } return O; } hilang = 0;
     const tengah = ([a, b]) => ({ x: (p[a].x + p[b].x) / 2 * rasio, y: (p[a].y + p[b].y) / 2 }), bahu = tengah(BAHU), hip = tengah(PINGGUL), badan = hypot(bahu.x - hip.x, bahu.y - hip.y), kakiAda = KAKI.every(lihat), kaki = kakiAda ? [p[27].y, p[28].y] : null, lutut = LUTUT.every(lihat) ? [p[25].y, p[26].y] : null;
     if (!dasar) { // ukur awal: berdiri tegak dan diam sekitar 1,5 detik
       if (!O.utuh) { contoh = []; O.ukur = 0; O.aksi = 'ukur'; return O; }
@@ -42,7 +53,7 @@ export function buatPembaca() {
     // kanan dan kiri: geser badan atau miring. Gambar kamera tidak dicermin, jadi kanan pemain ada di kiri gambar.
     const geser = (D.x - bahu.x) / D.u, miring = (hip.x - bahu.x) / u, kuat = (v, a, b) => Math.sign(v) * jepit((abs(v) - a) / (b - a)); let x = kuat(geser, BATAS.geser, BATAS.geserPenuh); const m = kuat(miring, BATAS.miring, .6); if (abs(m) > abs(x)) x = m; xh += (x - xh) * (1 - exp(-dt / .09));
     const ty = TANGAN.filter(i => lihat(i) && p[i].y < p[HIDUNG].y - .1 * u).length;
-    O.x = abs(xh) < .08 ? 0 : +xh.toFixed(2); O.y = jongkok ? 0 : jalan && arahZ <= 0 ? -jalan : arahZ > 0 ? .75 : arahZ < 0 ? -.7 : 0; O.b = (jongkok ? 1 : 0) | (udara ? 2 : 0); O.g = ty;
+    O.x = abs(xh) < .08 ? 0 : +xh.toFixed(2); O.y = jongkok ? 0 : jalan && arahZ <= 0 ? -jalan : arahZ > 0 ? .75 : arahZ < 0 ? -.7 : 0; O.b = (jongkok ? 1 : 0) | (udara ? 2 : 0); O.g = ty; if (O.h) { O.x = 0; O.g = 0; if (O.y > 0) O.y = 0; }
     O.aksi = udara ? 'lompat' : jongkok ? 'jongkok' : O.y > 0 ? 'mundur' : O.y < 0 ? 'jalan' : O.x ? (O.x > 0 ? 'kanan' : 'kiri') : ty ? 'tangan' : 'diam'; return O;
   };
   return O;
