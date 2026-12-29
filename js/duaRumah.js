@@ -29,7 +29,7 @@ export function pasangDua(G, { stik, Suara, mulai, lanjut, aksi }) {
     r.querySelector('#relayMati').classList.toggle('sembunyi', relay); const n = SEMUA.filter(k => pad[k].siap).length, m = $('muDua'); m.disabled = !n; m.textContent = n === 2 ? 'Mulai berdua' : n ? 'Mulai dulu, teman menyusul' : 'Menunggu pemain';
   }
   D.buka = () => {
-    G.kamera?.mati(); G.mik?.mati();
+    G.kamera?.mati();
     Suara.mulaiSuara(); sambung(); const l = $('lembar'); l.classList.remove('penuh', 'sembunyi');
     l.innerHTML = `<div class="halaman" id="ruangDua"><h2>Main berdua dari rumah</h2><p>Tiap pemain scan satu QR dengan HP. Kamera HP membaca gerakan tubuh. Untuk teman di rumah lain, kirim tautannya.</p><div class="duaKartu">${SEMUA.map(n => `<div class="kartu" data-n="${n}"><b>${NAMA[n]}</b><img class="qr" src="${window.gambarQr(tautan(n))}" alt="Kode QR untuk ${NAMA[n]}"><small></small><button class="tombol kedua" data-salin="${n}">Salin tautan</button></div>`).join('')}</div><p id="relayMati" class="fakta sembunyi">Penghubung belum tersambung. Periksa internet.</p><div class="baris"><button class="tombol" id="muDua" disabled></button><button class="tombol kedua" id="btDua">Kembali</button></div></div>`;
     l.querySelectorAll('[data-salin]').forEach(b => b.onclick = async () => { const n = b.dataset.salin; try { await navigator.clipboard.writeText(tautan(n)); b.textContent = 'Tersalin'; setTimeout(() => b.textContent = 'Salin tautan', 1600); } catch { prompt('Salin tautan ini', tautan(n)); } });
