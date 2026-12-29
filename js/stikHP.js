@@ -25,7 +25,7 @@ export function pasangStik(G, { pj, aksi, lompat, ganti, peta, buku, lanjut }) {
   stik.tiap = () => {
     if ((stik.ada || stik.paksa) && G.kursor?.aktif) { if (pilih) sorot(null); pj.x = pj.y = 0; if (++segar % 12 === 0) G.kursor.segar(); return; }
     if (!stik.ada && !stik.paksa) { if (pilih) sorot(null); return; } const c = calon(); if (!c.includes(pilih)) sorot(c.find(e => e.matches('#mulai, .kini, #tutup, #jelajah')) || c[0] || null); if (tahan && !tahan.isConnected) tahan = null;
-    if (pilih) { pj.x = pj.y = 0; const l = Math.hypot(x, y), t = performance.now(); if (l < .45) ulang = 0; else if (t > ulang && !tahan) { ulang = t + (ulang ? 260 : 420); Math.abs(x) > Math.abs(y) ? geser(Math.sign(x), 0) : geser(0, Math.sign(y)); } } else { pj.x = x; pj.y = y; }
+    if (pilih) { pj.x = pj.y = 0; const l = Math.hypot(x, y), t = performance.now(); if (l < .45) ulang = 0; else if (t > ulang && !tahan) { ulang = t + (ulang ? 260 : 420); Math.abs(x) > Math.abs(y) ? geser(Math.sign(x), 0) : geser(0, Math.sign(y)); } } else if (stik.ada) { pj.x = x; pj.y = y; }
     const k = JSON.stringify({ siapa: G.pemain?.siapa, a: pilih ? 'Pilih' : tampak($('dialog')) && !G.kendali ? 'Lanjut' : tampak($('ajak')) ? $('ajak').textContent : 'Oke' }); if (k !== kabarLama && ws?.readyState === 1) ws.send(kabarLama = k);
   };
   // Mode tangan di HP: t = nyala, dx dy = geseran jari (bagian tinggi layar HP), bit 32 = menekan
