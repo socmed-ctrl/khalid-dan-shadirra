@@ -33,5 +33,7 @@ export const bunyi = {
 for (const k in bunyi) { const f = bunyi[k]; bunyi[k] = a => { if (ac && hidup) f(a); }; }
 const simpan = {};
 export const siapkan = id => simpan[id] ||= fetch(`suara/${id}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && ac.decodeAudioData(b)).catch(() => null);
+// Suara video lewat jalur yang sama: ikut tombol bisu dan ikut terkirim ke HP. Musik dan alam mengecil selama video.
+export function layar(v) { mulaiSuara(); const s = ac.createMediaElementSource(v), w = (g, n) => g.gain.setTargetAtTime(n, ac.currentTime, .2); s.connect(dialog); w(musik, 0); w(efek, .12); return () => { s.disconnect(); w(musik, .3); w(efek, .5); }; }
 export function hentikan() { try { kini?.stop(); } catch { } kini = null; }
 export async function ucap(id) { if (!ac) return 0; const b = await siapkan(id); hentikan(); if (!b) return 0; const s = ac.createBufferSource(); s.buffer = b; s.connect(dialog); s.start(); kini = s; musik.gain.setTargetAtTime(.15, ac.currentTime, .15); musik.gain.setTargetAtTime(.3, ac.currentTime + b.duration, .5); return b.duration; }
