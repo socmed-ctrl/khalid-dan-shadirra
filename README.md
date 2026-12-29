@@ -1,6 +1,6 @@
 # Khalid dan Shadirra: Learn Animal Universe
 
-Petualangan edukasi satwa untuk anak: 10 level di hutan dan laut, 54 satwa, dan mode petualang dengan pandangan mata sendiri. Bisa berdua dari rumah masing-masing dengan gerak tubuh.
+Petualangan edukasi satwa untuk anak: 25 level di lima pulau Indonesia, 72 satwa, dan mode petualang dengan pandangan mata sendiri. Bisa berdua dari rumah masing-masing dengan gerak tubuh.
 
 Main: https://socmed-ctrl.github.io/khalid-dan-shadirra/
 

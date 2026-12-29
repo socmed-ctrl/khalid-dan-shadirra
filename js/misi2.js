@@ -1,4 +1,4 @@
-// Map 2, Samudra Biru: berhitung, ukuran, campur warna, ingatan bunyi, bentuk. Tiap level memberi satu mutiara.
+// Map 2, Pulau Sulawesi dan lautnya: berhitung, ukuran, campur warna, ingatan bunyi, bentuk. Tiap level memberi satu mutiara.
 import * as THREE from 'three';
 import { G } from './main.js';
 import { lerp, jepit, mat, kanvas, PI, sin, cos } from './alat.js';
@@ -94,7 +94,7 @@ export async function bentuk(i) {
   // lima mutiara kembali ke kima raksasa
   const wr = ['#ffb38a', '#a8e07a', '#ff9fd0', '#7fd8ff', '#c9a8ff'], ob = wr.map((w, k) => { const g = grup(x - 3 + k * 1.5, y + 3.2 + (k % 2) * .6, z - 2.2), m = new THREE.Mesh(new THREE.SphereGeometry(.24, 26, 18), new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: w, emissiveIntensity: .75, roughness: .12 })); g.add(m, sinarS(w, 2.2)); return g; }); await G.fokus([x, y + 3, z + 5.6], [x, y + 2.1, z - 4], 1.6); berdiri(x - 3, z + .2, x, z - 4); KB.mode = 1; G.tugas(i, 'Kembalikan lima mutiara', null, 0, 5); G.bicara('bentuk5'); let n = 0;
   await new Promise(ok => ob.forEach((g, k) => { const o = G.tambah({ jauh: true, teks: 'Mutiara', pos: g.position.clone(), async aksi() { G.buang(o); G.bunyi.sentuh(n + 2); const a = g.position.clone(), t = new V3(pk.x + (k - 2) * .5, pk.y + 1.55, pk.z + 1.15); await G.gerak(1.1, q => { g.position.lerpVectors(a, t, q); g.position.y += sin(q * PI) * 1.2; }); n++; G.bunyi.benar(); G.percik(t, [wr[k], '#ffffff'], 24, { v: 2, g: .4 }); G.tugas(i, 'Kembalikan lima mutiara', null, n, 5); if (n === 5) ok(); } }); }));
-  G.bunyi.menang(); KB.kenalan = true; const nur = sinarS('#fff6d0', .1, true); nur.position.set(pk.x, pk.y + 2, pk.z + 1); G.scene.add(nur); G.paksaJam = 'karangPagi'; for (let k = 0; k < 6; k++) G.percik(new V3(x + (k - 2.5) * 2, y + 2.4, z - 4), wr, 26, { v: 3, sebar: 3, l: 2.4, g: -.4, b: .2 }); G.gerak(2.6, q => nur.scale.setScalar(.1 + sin(q * PI) * 24)); G.pesta(3); await G.bicara('bentuk6'); await G.tunggu(1); await naikPaus(); G.data.bab = Math.max(G.data.bab, 10); G.simpan(); G.kendali = false; await G.tamat(1);
+  G.bunyi.menang(); KB.kenalan = true; const nur = sinarS('#fff6d0', .1, true); nur.position.set(pk.x, pk.y + 2, pk.z + 1); G.scene.add(nur); G.paksaJam = 'karangPagi'; for (let k = 0; k < 6; k++) G.percik(new V3(x + (k - 2.5) * 2, y + 2.4, z - 4), wr, 26, { v: 3, sebar: 3, l: 2.4, g: -.4, b: .2 }); G.gerak(2.6, q => nur.scale.setScalar(.1 + sin(q * PI) * 24)); G.pesta(3); await G.bicara('bentuk6'); await G.tunggu(1); await naikPaus(); G.kendali = false;
 }
 async function naikPaus() { // dari laut dalam ke permukaan pantai yang keemasan
   const tb = document.getElementById('tabir'), hud = document.getElementById('hud'); tb.classList.add('tutup'); await G.tunggu(.8); hud.classList.add('sembunyi'); await G.bangun(5); G.kendali = false; G.paksaJam = 'lautEmas'; G.tugas(-1, ''); G.D.jarakRumput = 90;
