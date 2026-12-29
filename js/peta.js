@@ -62,3 +62,5 @@ export const PETA = [
     temu: [['ubur', 79, -4.6, 1.5, 'foto', 1], ['nautilus', 66, 4.8, 2, 'foto', .9], ['lentera', 53, -5, 2, 'cari', .5], ['rajalaut', 40, 6, 1.7, 'foto', .7]] },
   ...PETA_P,
 ];
+// Daerah jelajah 80% lebih lebar. Di pantai tambahan luasnya ke arah darat, karena sisi laut makin dalam.
+for (const k of PETA) { const b = k.batasLama = k.batas; k.batas = b * (k.pesisir ? 2.6 : 1.8); k.batasLaut = k.pesisir ? b : k.batas; k.lebar = k.bukit < 0 ? k.batas : Math.max(k.lebar, k.batas + 5); }
